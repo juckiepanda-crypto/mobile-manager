@@ -1,0 +1,63 @@
+function money(n){
+ return Number(n||0).toLocaleString("en-US")+" ကျပ်";
+}
+function save(){
+ localStorage.setItem("mm_phones",JSON.stringify(phones));
+ localStorage.setItem("mm_sales",JSON.stringify(sales));
+ render();
+}
+function showPage(id,btn){
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+function addPhone(){
+ const model=document.getElementById("model").value.trim();
+ const storage=document.getElementById("storage").value.trim();
+ const color=document.getElementById("color").value.trim();
+ const imei=document.getElementById("imei").value.trim();
+ const buyPrice=Number(document.getElementById("buyPrice").value);
+ if(!model!imeibuyPrice<=0){alert("ဖုန်းမော်ဒယ်၊ IMEI နဲ့ ဝယ်ဈေး ဖြည့်ပါ");return}
+ if(phones.some(p=>p.imei===imei)){alert("ဒီ IMEI ရှိပြီးသားပါ");return}
+ phones.push({id:Date.now(),model,storage,color,imei,buyPrice,status:"available"});
+ ["model","storage","color","imei","buyPrice"].forEach(id=>document.getElementById(id).value="");
+ save();
+ alert("ဖုန်းစာရင်းသွင်းပြီးပါပြီ");
+}
+function sellPhone(){
+ const id=Number(document.getElementById("phoneSelect").value);
+ const phone=phones.find(p=>p.id===id&&p.status==="available");
+ const sellPrice=Number(document.getElementById("sellPrice").value);
+ const customer=document.getElementById("customer").value.trim();
+ if(!phone){alert("ရောင်းမည့်ဖုန်းကို ရွေးပါ");return}
+ if(sellPrice<=0){alert("ရောင်းဈေးထည့်ပါ");return}
+ phone.status="sold";
+ const saleDate=new Date().toISOString().slice(0,10);
+ sales.push({model:phone.model,buyPrice:phone.buyPrice,sellPrice,profit:sellPrice-phone.buyPrice,customer,saleDate,imei:phone.imei});
+ document.getElementById("sellPrice").value="";
+ document.getElementById("customer").value="";
+ save();
+ alert("ရောင်းချမှု မှတ်တမ်းတင်ပြီးပါပြီ");
+}
+function escapeHTML(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function render(){
+ const available=phones.filter(p=>p.status==="available");
+ const today=new Date().toISOString().slice(0,10);
+ const todayTotal=sales.filter(s=>s.saleDate===today).reduce((a,s)=>a+Number(s.sellPrice||0),0);
+ const profit=sales.reduce((a,s)=>a+Number(s.profit||0),0);
+ document.getElementById("totalStock").textContent=available.length;
+ document.getElementById("todaySales").textContent=money(todayTotal);
+ document.getElementById("totalProfit").textContent=money(profit);
+ document.getElementById("saleCount").textContent=sales.length;
+ document.getElementById("phoneSelect").innerHTML=available.map(p=><option value="${p.id}">${escapeHTML(p.model)} / ${escapeHTML(p.imei)}</option>).join("");
+ document.getElementById("stockTable").innerHTML=phones.map(p=><tr><td>${escapeHTML(p.model)}</td><td>${escapeHTML(p.storage)}</td><td>${escapeHTML(p.color)}</td><td>${escapeHTML(p.imei)}</td><td>${money(p.buyPrice)}</td><td>${p.status==="sold"?"ရောင်းပြီး":"လက်ကျန်"}</td></tr>).join("");
+ document.getElementById("historyTable").innerHTML=sales.map(s=><tr><td>${escapeHTML(s.model)}</td><td>${money(s.buyPrice)}</td><td>${money(s.sellPrice)}</td><td>${money(s.profit)}</td><td>${escapeHTML(s.customer)}</td><td>${escapeHTML(s.saleDate)}</td></tr>).join("");
+}
+render();
+</script>
+</body>
+</html>

@@ -256,18 +256,6 @@ nav button.active{box-shadow:inset 0 0 0 1px #d6e5ff}
 <button class="secondary" id="loginBtn">Login ဝင်မည်</button>
 <button class="secondary" id="googleBtn">Google ဖြင့် Login ဝင်မည်</button>
 
-<hr>
-
-<h3>ဖုန်းနံပါတ်ဖြင့် Login</h3>
-<label>ဖုန်းနံပါတ်</label>
-<input id="phone" type="tel" placeholder="+959xxxxxxxxx">
-<div id="recaptcha-container"></div>
-<button class="primary" id="sendOtpBtn">OTP ပို့မည်</button>
-
-<label>OTP အတည်ပြုနံပါတ်</label>
-<input id="otp" inputmode="numeric" placeholder="OTP နံပါတ်">
-<button class="primary" id="verifyOtpBtn">OTP အတည်ပြုမည်</button>
-
 <p id="message"></p>
 </div>
 
@@ -578,8 +566,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 
 import {
 getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
-GoogleAuthProvider,signInWithPopup,signInWithPhoneNumber,
-RecaptchaVerifier,onAuthStateChanged,signOut
+GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
@@ -617,8 +604,6 @@ let sales = [];
 let expenses = [];
 let editingItemId = null;
 let editingExpenseId = null;
-let otpConfirmation = null;
-let recaptcha = null;
 
 const path = name => collection(db,"owners",ownerId,name);
 
@@ -1651,45 +1636,6 @@ try{
 await signInWithPopup(auth,googleProvider);
 }catch(e){
 say("Google Login မအောင်မြင်ပါ။ "+e.code+" : "+e.message);
-}
-});
-
-
-/* PHONE OTP */
-
-$("sendOtpBtn").addEventListener("click",async()=>{
-try{
-const phone = $("phone").value.trim();
-if(!phone.startsWith("+")){
-say("ဖုန်းနံပါတ်ကို +959xxxxxxxxx ပုံစံဖြင့် ထည့်ပါ။");
-return;
-}
-
-if(!recaptcha){
-recaptcha = new RecaptchaVerifier(auth,"recaptcha-container",{size:"normal"});
-}
-
-otpConfirmation = await signInWithPhoneNumber(auth,phone,recaptcha);
-say("OTP ပို့ပြီးပါပြီ။ SMS ကို စစ်ဆေးပါ။");
-
-}catch(e){
-say("OTP ပို့မရပါ။ "+e.code+" : "+e.message);
-if(recaptcha){
-try{await recaptcha.clear();}catch(_){}
-recaptcha = null;
-}
-}
-});
-
-$("verifyOtpBtn").addEventListener("click",async()=>{
-try{
-if(!otpConfirmation){
-say("အရင်ဆုံး OTP ပို့မည်ကို နှိပ်ပါ။");
-return;
-}
-await otpConfirmation.confirm($("otp").value.trim());
-}catch(e){
-say("OTP အတည်ပြုမရပါ။ "+e.code+" : "+e.message);
 }
 });
 

@@ -566,7 +566,7 @@ import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase
 
 import {
 getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
-GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut
+sendEmailVerification,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 import {
@@ -1611,7 +1611,10 @@ say("Email ဖြည့်ပြီး Password အနည်းဆုံး ၆ 
 return;
 }
 say("အကောင့်ဖွင့်နေပါသည်။");
-await createUserWithEmailAndPassword(auth,email,password);
+const credential = await createUserWithEmailAndPassword(auth,email,password);
+await sendEmailVerification(credential.user);
+await signOut(auth);
+say("အကောင့်ဖွင့်ပြီးပါပြီ။ Gmail ထဲသို့ အတည်ပြု Link ပို့ထားပါတယ်။ Link ကိုနှိပ်ပြီးမှ Login ဝင်ပါ။");
 }catch(e){
 say("အကောင့်ဖွင့်မရပါ။ "+e.code+" : "+e.message);
 }
@@ -1622,7 +1625,12 @@ say("အကောင့်ဖွင့်မရပါ။ "+e.code+" : "+e.messag
 
 $("loginBtn").addEventListener("click",async()=>{
 try{
-await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+const credential = await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);
+if(!credential.user.emailVerified){
+await sendEmailVerification(credential.user);
+await signOut(auth);
+say("Email ကို အတည်မပြုရသေးပါ။ Gmail ထဲက အတည်ပြု Link ကိုနှိပ်ပါ။ Link အသစ်တစ်ခုလည်း ပို့ထားပါတယ်။");
+}
 }catch(e){
 say("Login မအောင်မြင်ပါ။ "+e.code+" : "+e.message);
 }
@@ -1672,6 +1680,11 @@ updateConnectionStatus();
 /* AUTH STATE */
 
 onAuthStateChanged(auth,async user=>{
+if(user && user.providerData.some(p=>p.providerId==="password") && !user.emailVerified){
+await signOut(auth);
+say("Gmail ထဲက အတည်ပြု Link ကိုနှိပ်ပြီးမှ Login ဝင်နိုင်ပါသည်။");
+return;
+}
 if(user){
 ownerId = user.uid;
 $("auth").style.display = "none";

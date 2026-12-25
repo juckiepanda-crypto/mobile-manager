@@ -1,4 +1,4 @@
-const CACHE_NAME = "mobile-shop-manager-shell-v5";
+const CACHE_NAME = "mobile-shop-manager-shell-v6";
 const FIREBASE_CACHE = "mobile-shop-manager-firebase-v1";
 const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
@@ -36,6 +36,22 @@ self.addEventListener("fetch", event => {
       } catch (error) {
         const cache = await caches.open(CACHE_NAME);
         return (await cache.match("/index.html")) || (await cache.match("/"));
+      }
+    })());
+    return;
+  }
+  if (url.pathname === "/manifest.webmanifest") {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request, { cache: "no-store" });
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        const cache = await caches.open(CACHE_NAME);
+        return (await cache.match(request)) || Response.error();
       }
     })());
     return;
